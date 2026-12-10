@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#065f46" />
+  <title>ভূমি হিসাব — বাংলাদেশের জমি মাপার অ্যাপ</title>
+  <style>
+    :root {
+      --em-900: #064e3b;
+      --em-800: #065f46;
+      --em-700: #047857;
+      --em-600: #059669;
+      --em-200: #a7f3d0;
+      --em-100: #d1fae5;
+      --em-50: #ecfdf5;
+      --sl-900: #0f172a;
+      --sl-800: #1e293b;
+      --sl-700: #334155;
+      --sl-600: #475569;
+      --sl-500: #64748b;
+      --sl-400: #94a3b8;
+      --sl-300: #cbd5e1;
+      --sl-200: #e2e8f0;
+      --sl-100: #f1f5f9;
+      --sl-50: #f8fafc;
+      --rose-600: #e11d48;
+      --rose-50: #fff1f2;
+      --amber-800: #92400e;
+      --amber-200: #fde68a;
+      --amber-50: #fffbeb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Hind Siliguri", "Noto Sans Bengali", "SolaimanLipi", "Roboto", system-ui, -apple-system, sans-serif;
+      background-color: var(--sl-50);
+      color: var(--sl-900);
+      -webkit-tap-highlight-color: transparent;
+      line-height: 1.45;
+    }
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--sl-50);
+      position: relative;
+    }
+    header {
+      background: linear-gradient(90deg, var(--em-800), var(--em-600));
+      color: #fff;
+      padding: calc(18px + env(safe-area-inset-top, 0px)) 18px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(6, 95, 70, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.22);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .brand h1 { font-size: 20px; font-weight: 700; line-height: 1.2; }
+    .brand p { font-size: 12px; color: rgba(236, 253, 245, 0.9); }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 50%; border: none;
+      background: rgba(255,255,255,0.14); color: #fff;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    main {
+      flex: 1;
+      padding: 16px 14px calc(88px + env(safe-area-inset-bottom, 0px));
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.18s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      margin-bottom: 14px;
+    }
+    .shape-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: #fff; padding: 6px; border-radius: 16px;
+      border: 1px solid var(--sl-200); margin-bottom: 14px;
+    }
+    .shape-btn {
+      border: none; background: transparent; color: var(--sl-600);
+      padding: 9px 6px; border-radius: 12px; font-size: 12px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
+      font-family: inherit;
+    }
+    .shape-btn.active { background: var(--em-700); color: #fff; box-shadow: 0 2px 6px rgba(4, 120, 87, 0.25); }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .section-title { font-size: 14px; font-weight: 700; color: var(--sl-800); }
+    select, input[type="number"], input[type="text"] {
+      font-family: inherit; outline: none;
+    }
+    .unit-select {
+      font-size: 12px; font-weight: 600; background: var(--em-50); color: var(--em-800);
+      border: 1px solid var(--em-200); border-radius: 8px; padding: 6px 10px;
+    }
+    .diagram-box {
+      background: rgba(236, 253, 245, 0.7); border: 1px solid var(--em-100);
+      border-radius: 12px; height: 136px; display: flex; align-items: center; justify-content: center;
+      margin: 12px 0 14px; padding: 6px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .field label { display: block; font-size: 12px; font-weight: 500; color: var(--sl-600); margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%; border: 1px solid var(--sl-300); border-radius: 12px;
+      padding: 10px 12px; font-size: 14px; font-weight: 700; color: var(--sl-800); background: #fff;
+    }
+    .field input:focus, .field select:focus { border-color: var(--em-600); box-shadow: 0 0 0 3px var(--em-100); }
+    .field-center label { text-align: center; font-size: 11px; }
+    .field-center input { text-align: center; padding: 9px 4px; }
+    .hidden { display: none !important; }
+    .alert-box {
+      margin-top: 10px; background: var(--amber-50); border: 1px solid var(--amber-200);
+      color: var(--amber-800); padding: 9px 12px; border-radius: 12px; font-size: 12px; font-weight: 600;
+    }
+    .result-card {
+      background: linear-gradient(135deg, var(--em-800), var(--em-700));
+      color: #fff; border-radius: 16px; padding: 16px;
+      box-shadow: 0 8px 20px rgba(6, 95, 70, 0.22);
+    }
+    .res-big { font-size: 30px; font-weight: 800; letter-spacing: -0.5px; }
+    .res-sub { font-size: 12px; color: var(--em-100); }
+    .res-pill {
+      background: rgba(255,255,255,0.12); border-radius: 12px; padding: 9px 11px;
+    }
+    .res-pill span { display: block; font-size: 11px; color: var(--em-100); }
+    .res-pill strong { font-size: 15px; font-weight: 700; }
+    .btn-ghost {
+      border: none; background: rgba(255,255,255,0.16); color: #fff;
+      font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 8px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font-family: inherit;
+    }
+    .save-row {
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.16);
+      display: flex; gap: 8px;
+    }
+    .save-row input {
+      flex: 1; border-radius: 10px; border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.14); color: #fff; font-size: 12px; padding: 8px 11px;
+    }
+    .save-row input::placeholder { color: rgba(236, 253, 245, 0.72); }
+    .btn-white {
+      border: none; background: #fff; color: var(--em-800); font-weight: 700;
+      font-size: 12px; padding: 8px 14px; border-radius: 10px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px; font-family: inherit;
+    }
+    .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .preset-btn {
+      border: 1px solid var(--em-200); background: var(--em-50); color: var(--em-700);
+      font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; cursor: pointer; font-family: inherit;
+    }
+    .conv-item {
+      border-radius: 12px; padding: 10px 12px; border: 1px solid var(--sl-200); background: var(--sl-50);
+    }
+    .conv-item.active { background: var(--em-50); border-color: var(--em-200); }
+    .conv-item .lbl { font-size: 11px; color: var(--sl-500); font-weight: 600; }
+    .conv-item.active .lbl { color: var(--em-800); }
+    .conv-item .val { font-size: 15px; font-weight: 800; color: var(--sl-800); margin-top: 2px; word-break: break-word; }
+    .text-btn {
+      border: none; background: transparent; color: var(--em-700); font-size: 12px;
+      font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font-family: inherit;
+    }
+    .text-btn.danger { color: var(--rose-600); }
+    .hist-item {
+      background: #fff; border-radius: 14px; padding: 13px; border: 1px solid var(--sl-200);
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px;
+    }
+    .badge {
+      display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px;
+      border-radius: 999px; background: var(--em-50); color: var(--em-700); border: 1px solid var(--em-200);
+    }
+    .chip {
+      display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 8px;
+      border-radius: 8px; background: var(--sl-100); color: var(--sl-700); margin-right: 4px; margin-top: 6px;
+    }
+    .chip.primary { background: var(--em-50); color: var(--em-800); }
+    .del-btn {
+      border: none; background: transparent; color: var(--sl-400); padding: 6px;
+      border-radius: 8px; cursor: pointer;
+    }
+    .del-btn:hover { background: var(--rose-50); color: var(--rose-600); }
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 480px; background: #fff; border-top: 1px solid var(--sl-200);
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px)); z-index: 25;
+    }
+    .nav-btn {
+      border: none; background: transparent; color: var(--sl-500);
+      padding: 6px 4px; border-radius: 12px; display: flex; flex-direction: column;
+      align-items: center; gap: 3px; font-size: 11px; font-weight: 600; cursor: pointer;
+      position: relative; font-family: inherit;
+    }
+    .nav-btn.active { background: var(--em-50); color: var(--em-700); font-weight: 700; }
+    .dot {
+      position: absolute; top: 5px; right: 20%; width: 7px; height: 7px;
+      border-radius: 50%; background: var(--em-600);
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-box {
+      background: #fff; border-radius: 18px; width: 100%; max-width: 360px; padding: 18px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.22);
+    }
+    .modal-box ul { list-style: none; font-size: 12.5px; color: var(--sl-600); margin: 10px 0 14px; }
+    .modal-box li { margin-bottom: 6px; }
+    .btn-primary {
+      width: 100%; border: none; background: var(--em-700); color: #fff;
+      font-weight: 700; font-size: 13px; padding: 10px; border-radius: 12px; cursor: pointer; font-family: inherit;
+    }
+    .btn-outline {
+      width: 100%; border: 1px solid var(--sl-300); background: #fff; color: var(--sl-700);
+      font-weight: 700; font-size: 13px; padding: 9px; border-radius: 12px; cursor: pointer; font-family: inherit;
+    }
+    .btn-danger {
+      width: 100%; border: none; background: var(--rose-600); color: #fff;
+      font-weight: 700; font-size: 13px; padding: 9px; border-radius: 12px; cursor: pointer; font-family: inherit;
+    }
+    #toast {
+      position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%);
+      background: var(--sl-900); color: #fff; font-size: 12px; font-weight: 600;
+      padding: 9px 16px; border-radius: 999px; z-index: 60; white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+    }
+    svg.ico { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    svg.ico-sm { width: 14px; height: 14px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+        </div>
+        <div>
+          <h1>ভূমি হিসাব</h1>
+          <p>বাংলাদেশের জমি মাপার সহজ অ্যাপ</p>
+        </div>
+      </div>
+      <button id="btn-info-modal" class="icon-btn" type="button" aria-label="সূত্র ও তথ্য">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+      </button>
+    </header>
+
+    <main>
+      <!-- TAB 1: ক্ষেত্রফল মাপা -->
+      <section id="panel-area" class="tab-panel active">
+        <div class="shape-tabs">
+          <button type="button" data-shape="rect" class="shape-btn active">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+            <span>আয়তাকার</span>
+          </button>
+          <button type="button" data-shape="quad" class="shape-btn">
+            <svg class="ico" viewBox="0 0 24 24"><polygon points="4,7 19,4 21,19 3,17"/></svg>
+            <span>আঁকাবাঁকা (৪ বাহু)</span>
+          </button>
+          <button type="button" data-shape="tri" class="shape-btn">
+            <svg class="ico" viewBox="0 0 24 24"><polygon points="12,4 21,19 3,19"/></svg>
+            <span>ত্রিভুজাকার</span>
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="row-between">
+            <span id="shape-title" class="section-title">আয়তাকার জমির মাপ (গড় পদ্ধতি)</span>
+            <select id="area-unit" class="unit-select" aria-label="দৈর্ঘ্যের একক">
+              <option value="ft">একক: ফুট</option>
+              <option value="haat">একক: হাত</option>
+              <option value="m">একক: মিটার</option>
+              <option value="yd">একক: গজ</option>
+              <option value="link">একক: লিঙ্ক</option>
+            </select>
+          </div>
+
+          <div id="shape-diagram" class="diagram-box"></div>
+
+          <div id="inputs-rect" class="grid-2">
+            <div class="field"><label for="rect-n">উত্তর বাহু (দৈর্ঘ্য ১)</label><input id="rect-n" class="area-input" type="number" step="any" min="0" value="60" /></div>
+            <div class="field"><label for="rect-s">দক্ষিণ বাহু (দৈর্ঘ্য ২)</label><input id="rect-s" class="area-input" type="number" step="any" min="0" value="60" /></div>
+            <div class="field"><label for="rect-e">পূর্ব বাহু (প্রস্থ ১)</label><input id="rect-e" class="area-input" type="number" step="any" min="0" value="40" /></div>
+            <div class="field"><label for="rect-w">পশ্চিম বাহু (প্রস্থ ২)</label><input id="rect-w" class="area-input" type="number" step="any" min="0" value="40" /></div>
+          </div>
+
+          <div id="inputs-quad" class="hidden">
+            <div class="grid-2" style="margin-bottom:10px;">
+              <div class="field"><label for="quad-a">বাহু A (উত্তর)</label><input id="quad-a" class="area-input" type="number" step="any" min="0" value="55" /></div>
+              <div class="field"><label for="quad-b">বাহু B (পূর্ব)</label><input id="quad-b" class="area-input" type="number" step="any" min="0" value="42" /></div>
+              <div class="field"><label for="quad-c">বাহু C (দক্ষিণ)</label><input id="quad-c" class="area-input" type="number" step="any" min="0" value="62" /></div>
+              <div class="field"><label for="quad-d">বাহু D (পশ্চিম)</label><input id="quad-d" class="area-input" type="number" step="any" min="0" value="38" /></div>
+            </div>
+            <div class="field">
+              <label for="quad-diag" style="color:var(--em-700);">কোণাকুণি কর্ণ (Diagonal E — A,B ও C,D-এর মাঝে)</label>
+              <input id="quad-diag" class="area-input" type="number" step="any" min="0" value="70" style="border-color:var(--em-200);background:var(--em-50);" />
+            </div>
+          </div>
+
+          <div id="inputs-tri" class="hidden grid-3">
+            <div class="field"><label for="tri-a">বাহু A</label><input id="tri-a" class="area-input" type="number" step="any" min="0" value="50" /></div>
+            <div class="field"><label for="tri-b">বাহু B</label><input id="tri-b" class="area-input" type="number" step="any" min="0" value="40" /></div>
+            <div class="field"><label for="tri-c">বাহু C</label><input id="tri-c" class="area-input" type="number" step="any" min="0" value="35" /></div>
+          </div>
+
+          <div id="area-error" class="alert-box hidden"></div>
+        </div>
+
+        <div class="result-card">
+          <div class="row-between" style="align-items:flex-start;margin-bottom:12px;">
+            <div>
+              <div class="res-sub">মোট জমির পরিমাণ</div>
+              <div style="display:flex;align-items:baseline;gap:6px;">
+                <span id="res-shotok" class="res-big">৫.৫১</span>
+                <span style="font-size:14px;font-weight:700;color:var(--em-100);">শতক</span>
+              </div>
+            </div>
+            <button id="btn-reset-area" class="btn-ghost" type="button">রিসেট</button>
+          </div>
+
+          <div class="grid-2">
+            <div class="res-pill"><span>কাঠা</span><strong id="res-katha">৩.৩৩</strong></div>
+            <div class="res-pill"><span>বর্গফুট</span><strong id="res-sqft">২,৪০০</strong></div>
+            <div class="res-pill"><span>বিঘা</span><strong id="res-bigha">০.১৭</strong></div>
+            <div class="res-pill"><span>একর / বর্গমিটার</span><strong id="res-acre-sqm" style="font-size:12.5px;">০.০৫৫ একর • ২২৩.০ বর্গমি.</strong></div>
+          </div>
+
+          <div class="save-row">
+            <input id="save-area-label" type="text" placeholder="জমির নাম লিখুন (যেমন: বাড়ির ভিটা)" />
+            <button id="btn-save-area" class="btn-white" type="button">সেভ</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: একক কনভার্টার -->
+      <section id="panel-converter" class="tab-panel">
+        <div class="card">
+          <div class="section-title" style="margin-bottom:10px;">বাংলাদেশি একক রূপান্তর</div>
+          <div style="display:grid;grid-template-columns:2fr 3fr;gap:8px;">
+            <div class="field">
+              <label for="conv-val">পরিমাণ</label>
+              <input id="conv-val" type="number" step="any" min="0" value="1" />
+            </div>
+            <div class="field">
+              <label for="conv-unit">একক নির্বাচন করুন</label>
+              <select id="conv-unit">
+                <option value="shotok">শতক (ডেসিমাল)</option>
+                <option value="katha">কাঠা (৭২০ বর্গফুট)</option>
+                <option value="bigha">বিঘা (২০ কাঠা)</option>
+                <option value="acre">একর (১০০ শতক)</option>
+                <option value="sqft">বর্গফুট</option>
+                <option value="sqm">বর্গমিটার</option>
+                <option value="sqhaat">বর্গহাত</option>
+                <option value="sqlink">বর্গলিঙ্ক</option>
+                <option value="kani40">কানি (৪০ শতক - সরকারি)</option>
+                <option value="kani120">কানি (১২০ শতক - চট্টগ্রাম)</option>
+              </select>
+            </div>
+          </div>
+          <div class="presets">
+            <button type="button" data-preset="1" class="preset-btn">১</button>
+            <button type="button" data-preset="5" class="preset-btn">৫</button>
+            <button type="button" data-preset="10" class="preset-btn">১০</button>
+            <button type="button" data-preset="33" class="preset-btn">৩৩</button>
+            <button type="button" data-preset="100" class="preset-btn">১০০</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row-between" style="margin-bottom:10px;">
+            <span style="font-size:12px;font-weight:700;color:var(--sl-500);">সকল এককে ফলাফল</span>
+            <button id="btn-copy-conv" class="text-btn" type="button">কপি করুন</button>
+          </div>
+          <div id="conv-results" class="grid-2"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: খতিয়ান / আনা-গন্ডা -->
+      <section id="panel-khatian" class="tab-panel">
+        <div class="card">
+          <div class="section-title">খতিয়ানের আনা-গন্ডা হিসাব</div>
+          <p style="font-size:12px;color:var(--sl-500);margin:2px 0 12px;">সিএস, এসএ বা আরএস খতিয়ানের অংশ থেকে জমির পরিমাণ বের করুন</p>
+          <div class="field" style="margin-bottom:12px;">
+            <label for="kh-total">খতিয়ানে মোট জমি (শতক)</label>
+            <input id="kh-total" class="kh-input" type="number" step="any" min="0" value="100" style="border-color:var(--em-200);background:var(--em-50);" />
+          </div>
+          <div class="grid-5">
+            <div class="field field-center"><label for="kh-ana">আনা<br/>(০-১৬)</label><input id="kh-ana" class="kh-input" type="number" min="0" max="16" value="4" /></div>
+            <div class="field field-center"><label for="kh-gonda">গন্ডা<br/>(০-১৯)</label><input id="kh-gonda" class="kh-input" type="number" min="0" max="19" value="0" /></div>
+            <div class="field field-center"><label for="kh-kora">কড়া<br/>(০-৩)</label><input id="kh-kora" class="kh-input" type="number" min="0" max="3" value="0" /></div>
+            <div class="field field-center"><label for="kh-kranti">ক্রান্তি<br/>(০-২)</label><input id="kh-kranti" class="kh-input" type="number" min="0" max="2" value="0" /></div>
+            <div class="field field-center"><label for="kh-til">তিল<br/>(০-১৯)</label><input id="kh-til" class="kh-input" type="number" min="0" max="19" value="0" /></div>
+          </div>
+          <div id="kh-warning" class="alert-box hidden"></div>
+        </div>
+
+        <div class="result-card">
+          <div class="row-between" style="align-items:flex-start;margin-bottom:12px;">
+            <div>
+              <div class="res-sub">প্রাপ্য জমির পরিমাণ</div>
+              <div style="display:flex;align-items:baseline;gap:6px;">
+                <span id="kh-res-shotok" class="res-big">২৫.০০</span>
+                <span style="font-size:14px;font-weight:700;color:var(--em-100);">শতক</span>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div class="res-sub">অংশ (হিস্যা)</div>
+              <div id="kh-res-percent" style="font-size:18px;font-weight:800;">২৫.০০%</div>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="res-pill"><span>দশমিক</span><strong id="kh-res-decimal" style="font-size:13.5px;">০.২৫০০</strong></div>
+            <div class="res-pill"><span>কাঠা</span><strong id="kh-res-katha" style="font-size:13.5px;">১৫.১৩</strong></div>
+            <div class="res-pill"><span>বর্গফুট</span><strong id="kh-res-sqft" style="font-size:13.5px;">১০,৮৯০</strong></div>
+          </div>
+          <div class="save-row">
+            <input id="save-kh-label" type="text" placeholder="খতিয়ান নং বা মালিকের নাম" />
+            <button id="btn-save-kh" class="btn-white" type="button">সেভ</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: সংরক্ষিত হিসাব -->
+      <section id="panel-history" class="tab-panel">
+        <div class="row-between" style="margin-bottom:12px;padding:0 2px;">
+          <span class="section-title">সংরক্ষিত হিসাবসমূহ (<span id="history-count">০</span>)</span>
+          <button id="btn-clear-history" class="text-btn danger hidden" type="button">সব মুছুন</button>
+        </div>
+        <div id="history-list"></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button type="button" data-tab="area" class="nav-btn active">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M21.3 8.7 8.7 21.3c-1 1-2.5 1-3.4 0l-2.6-2.6c-1-1-1-2.5 0-3.4L15.3 2.7c1-1 2.5-1 3.4 0l2.6 2.6c1 1 1 2.5 0 3.4Z"/><path d="m7.5 10.5 2 2"/><path d="m10.5 7.5 2 2"/><path d="m13.5 4.5 2 2"/></svg>
+        <span>জমি মাপা</span>
+      </button>
+      <button type="button" data-tab="converter" class="nav-btn">
+        <svg class="ico" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+        <span>কনভার্টার</span>
+      </button>
+      <button type="button" data-tab="khatian" class="nav-btn">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+        <span>আনা-গন্ডা</span>
+      </button>
+      <button type="button" data-tab="history" class="nav-btn">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+        <span>সংরক্ষিত</span>
+        <span id="nav-badge" class="dot hidden"></span>
+      </button>
+    </nav>
+
+    <div id="info-modal" class="modal-backdrop hidden">
+      <div class="modal-box">
+        <div class="row-between">
+          <strong style="font-size:16px;">বাংলাদেশের প্রচলিত ভূমি সূত্র</strong>
+          <button id="btn-close-info" type="button" style="border:none;background:none;font-size:18px;cursor:pointer;color:var(--sl-500);">✕</button>
+        </div>
+        <ul>
+          <li>• <strong>১ শতক (ডেসিমাল)</strong> = ৪৩৫.৬০ বর্গফুট</li>
+          <li>• <strong>১ কাঠা</strong> = ৭২০ বর্গফুট (১.৬৫ শতক)</li>
+          <li>• <strong>১ বিঘা</strong> = ২০ কাঠা = ৩৩.০৬ শতক (১৪,৪০০ বর্গফুট)</li>
+          <li>• <strong>১ একর</strong> = ১০০ শতক = ৪৩,৫৬০ বর্গফুট</li>
+          <li>• <strong>১ হাত</strong> = ১.৫ ফুট (১৮ ইঞ্চি) • <strong>১ লিঙ্ক</strong> = ০.৬৬ ফুট</li>
+          <li>• <strong>খতিয়ান:</strong> ১৬ আনা = ১ অংশ; ১ আনা = ২০ গন্ডা; ১ গন্ডা = ৪ কড়া; ১ কড়া = ৩ ক্রান্তি; ১ ক্রান্তি = ২০ তিল।</li>
+        </ul>
+        <button id="btn-ok-info" class="btn-primary" type="button">বুঝেছি</button>
+      </div>
+    </div>
+
+    <div id="confirm-modal" class="modal-backdrop hidden">
+      <div class="modal-box">
+        <strong style="font-size:16px;">সব হিসাব মুছবেন?</strong>
+        <p style="font-size:12.5px;color:var(--sl-600);margin:6px 0 16px;">সংরক্ষিত সব জমির মাপ স্থায়ীভাবে মুছে যাবে।</p>
+        <div class="grid-2">
+          <button id="btn-cancel-clear" class="btn-outline" type="button">বাতিল</button>
+          <button id="btn-confirm-clear" class="btn-danger" type="button">হ্যাঁ, মুছুন</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="hidden"></div>
+  </div>
+
+  <script>
+    (function () {
+      const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+      function toBn(val, decimals = 2) {
+        if (val === null || val === undefined || isNaN(val) || !isFinite(val)) return '০';
+        const num = Number(val);
+        const formatted = decimals === null
+          ? num.toLocaleString('en-US', { maximumFractionDigits: 4 })
+          : num.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+        return formatted.replace(/\d/g, d => bnDigits[d]);
+      }
+
+      const lengthToFt = {
+        ft: { factor: 1, label: 'ফুট' },
+        haat: { factor: 1.5, label: 'হাত' },
+        m: { factor: 3.2808399, label: 'মিটার' },
+        yd: { factor: 3, label: 'গজ' },
+        link: { factor: 0.66, label: 'লিঙ্ক' }
+      };
+
+      const areaUnits = [
+        { id: 'shotok', name: 'শতক (ডেসিমাল)', sqft: 435.6 },
+        { id: 'katha', name: 'কাঠা', sqft: 720 },
+        { id: 'bigha', name: 'বিঘা (২০ কাঠা)', sqft: 14400 },
+        { id: 'acre', name: 'একর', sqft: 43560 },
+        { id: 'sqft', name: 'বর্গফুট', sqft: 1 },
+        { id: 'sqm', name: 'বর্গমিটার', sqft: 10.7639104 },
+        { id: 'sqhaat', name: 'বর্গহাত', sqft: 2.25 },
+        { id: 'sqlink', name: 'বর্গলিঙ্ক', sqft: 0.4356 },
+        { id: 'kani40', name: 'কানি (৪০ শতক)', sqft: 17424 },
+        { id: 'kani120', name: 'কানি (১২০ শতক)', sqft: 52272 }
+      ];
+
+      let currentShape = 'rect';
+      let lastAreaResult = { sqft: 2400, shotok: 2400 / 435.6, katha: 2400 / 720, valid: true, summary: '' };
+      let lastKhatianResult = { shotok: 25, katha: (25 * 435.6) / 720, sqft: 25 * 435.6, percent: 25, valid: true, summary: '' };
+      let historyItems = loadHistory();
+      let toastTimer = null;
+
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem('bhumi_hishab_history_v1');
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) { return []; }
+      }
+
+      function saveHistoryToStorage() {
+        try { localStorage.setItem('bhumi_hishab_history_v1', JSON.stringify(historyItems)); } catch (e) {}
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2300);
+      }
+
+      const navBtns = document.querySelectorAll('.nav-btn');
+      const panels = {
+        area: document.getElementById('panel-area'),
+        converter: document.getElementById('panel-converter'),
+        khatian: document.getElementById('panel-khatian'),
+        history: document.getElementById('panel-history')
+      };
+
+      navBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          Object.keys(panels).forEach(k => panels[k].classList.toggle('active', k === tab));
+          navBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+          if (tab === 'history') renderHistory();
+        });
+      });
+
+      const shapeBtns = document.querySelectorAll('.shape-btn');
+      const shapeTitles = {
+        rect: 'আয়তাকার জমির মাপ (গড় পদ্ধতি)',
+        quad: 'আঁকাবাঁকা ৪ বাহু (কর্ণসহ হেরনের সূত্র)',
+        tri: 'ত্রিভুজাকার জমির মাপ (৩ বাহু)'
+      };
+
+      shapeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentShape = btn.dataset.shape;
+          document.getElementById('shape-title').textContent = shapeTitles[currentShape];
+          document.getElementById('inputs-rect').classList.toggle('hidden', currentShape !== 'rect');
+          document.getElementById('inputs-quad').classList.toggle('hidden', currentShape !== 'quad');
+          document.getElementById('inputs-tri').classList.toggle('hidden', currentShape !== 'tri');
+          shapeBtns.forEach(b => b.classList.toggle('active', b.dataset.shape === currentShape));
+          calculateArea();
+        });
+      });
+
+      function renderDiagram() {
+        const container = document.getElementById('shape-diagram');
+        const unitLabel = lengthToFt[document.getElementById('area-unit').value].label;
+        if (currentShape === 'rect') {
+          const n = document.getElementById('rect-n').value || '0';
+          const s = document.getElementById('rect-s').value || '0';
+          const e = document.getElementById('rect-e').value || '0';
+          const w = document.getElementById('rect-w').value || '0';
+          container.innerHTML = `<svg viewBox="0 0 260 120" style="width:100%;height:100%;max-width:260px;"><rect x="45" y="24" width="170" height="72" rx="4" fill="#d1fae5" stroke="#047857" stroke-width="2.5"/><text x="130" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#065f46">উত্তর: ${toBn(n, null)} ${unitLabel}</text><text x="130" y="112" text-anchor="middle" font-size="11" font-weight="700" fill="#065f46">দক্ষিণ: ${toBn(s, null)} ${unitLabel}</text><text x="235" y="64" text-anchor="middle" font-size="10" font-weight="700" fill="#065f46">${toBn(e, null)}</text><text x="25" y="64" text-anchor="middle" font-size="10" font-weight="700" fill="#065f46">${toBn(w, null)}</text></svg>`;
+        } else if (currentShape === 'quad') {
+          const a = document.getElementById('quad-a').value || '0';
+          const b = document.getElementById('quad-b').value || '0';
+          const c = document.getElementById('quad-c').value || '0';
+          const d = document.getElementById('quad-d').value || '0';
+          const diag = document.getElementById('quad-diag').value || '0';
+          container.innerHTML = `<svg viewBox="0 0 260 120" style="width:100%;height:100%;max-width:260px;"><polygon points="52,24 205,30 220,96 38,90" fill="#d1fae5" stroke="#047857" stroke-width="2.5"/><line x1="52" y1="24" x2="220" y2="96" stroke="#059669" stroke-width="2" stroke-dasharray="5,4"/><text x="130" y="18" text-anchor="middle" font-size="10.5" font-weight="700" fill="#065f46">A: ${toBn(a, null)}</text><text x="234" y="64" text-anchor="middle" font-size="10.5" font-weight="700" fill="#065f46">B: ${toBn(b, null)}</text><text x="130" y="112" text-anchor="middle" font-size="10.5" font-weight="700" fill="#065f46">C: ${toBn(c, null)}</text><text x="24" y="62" text-anchor="middle" font-size="10.5" font-weight="700" fill="#065f46">D: ${toBn(d, null)}</text><text x="135" y="66" text-anchor="middle" font-size="10" font-weight="700" fill="#047857">কর্ণ E: ${toBn(diag, null)}</text></svg>`;
+        } else {
+          const a = document.getElementById('tri-a').value || '0';
+          const b = document.getElementById('tri-b').value || '0';
+          const c = document.getElementById('tri-c').value || '0';
+          container.innerHTML = `<svg viewBox="0 0 260 120" style="width:100%;height:100%;max-width:260px;"><polygon points="130,18 220,98 40,98" fill="#d1fae5" stroke="#047857" stroke-width="2.5"/><text x="72" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#065f46">A: ${toBn(a, null)}</text><text x="188" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#065f46">B: ${toBn(b, null)}</text><text x="130" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="#065f46">C: ${toBn(c, null)} ${unitLabel}</text></svg>`;
+        }
+      }
+
+      function heronArea(x, y, z) {
+        if (x <= 0 || y <= 0 || z <= 0) return -1;
+        if (x + y <= z || x + z <= y || y + z <= x) return -1;
+        const s = (x + y + z) / 2;
+        return Math.sqrt(s * (s - x) * (s - y) * (s - z));
+      }
+
+      function numVal(id) {
+        const v = parseFloat(document.getElementById(id).value);
+        return isNaN(v) || v < 0 ? 0 : v;
+      }
+
+      function calculateArea() {
+        renderDiagram();
+        const unitKey = document.getElementById('area-unit').value;
+        const factor = lengthToFt[unitKey].factor;
+        const unitLabel = lengthToFt[unitKey].label;
+        const errEl = document.getElementById('area-error');
+        errEl.classList.add('hidden');
+        errEl.textContent = '';
+
+        let sqft = 0, valid = true, summary = '';
+        if (currentShape === 'rect') {
+          const n = numVal('rect-n'), s = numVal('rect-s'), e = numVal('rect-e'), w = numVal('rect-w');
+          sqft = (((n + s) / 2) * factor) * (((e + w) / 2) * factor);
+          summary = `আয়তাকার (${toBn(n, null)}, ${toBn(s, null)}, ${toBn(e, null)}, ${toBn(w, null)} ${unitLabel})`;
+        } else if (currentShape === 'quad') {
+          const a = numVal('quad-a') * factor, b = numVal('quad-b') * factor;
+          const c = numVal('quad-c') * factor, d = numVal('quad-d') * factor;
+          const diag = numVal('quad-diag') * factor;
+          const t1 = heronArea(a, b, diag), t2 = heronArea(c, d, diag);
+          if (t1 < 0 || t2 < 0) {
+            valid = false;
+            errEl.textContent = 'ত্রিভুজের নিয়ম অনুযায়ী যেকোনো দুটি বাহুর যোগফল কর্ণের চেয়ে বড় হতে হবে।';
+            errEl.classList.remove('hidden');
+          } else {
+            sqft = t1 + t2;
+            summary = `৪ বাহু ও কর্ণ (${unitLabel})`;
+          }
+        } else {
+          const t = heronArea(numVal('tri-a') * factor, numVal('tri-b') * factor, numVal('tri-c') * factor);
+          if (t < 0) {
+            valid = false;
+            errEl.textContent = 'ত্রিভুজ তৈরি হচ্ছে না—যেকোনো দুই বাহুর যোগফল তৃতীয় বাহুর চেয়ে বড় হতে হবে।';
+            errEl.classList.remove('hidden');
+          } else {
+            sqft = t;
+            summary = `ত্রিভুজাকার (${unitLabel})`;
+          }
+        }
+
+        const shotok = valid ? sqft / 435.6 : 0;
+        const katha = valid ? sqft / 720 : 0;
+        const bigha = valid ? sqft / 14400 : 0;
+        const acre = valid ? sqft / 43560 : 0;
+        const sqm = valid ? sqft / 10.7639104 : 0;
+
+        document.getElementById('res-shotok').textContent = toBn(shotok, 2);
+        document.getElementById('res-katha').textContent = toBn(katha, 2);
+        document.getElementById('res-sqft').textContent = toBn(sqft, 0);
+        document.getElementById('res-bigha').textContent = toBn(bigha, 2);
+        document.getElementById('res-acre-sqm').textContent = `${toBn(acre, 3)} একর • ${toBn(sqm, 1)} বর্গমি.`;
+        lastAreaResult = { sqft, shotok, katha, valid: valid && sqft > 0, summary };
+      }
+
+      document.querySelectorAll('.area-input').forEach(el => el.addEventListener('input', calculateArea));
+      document.getElementById('area-unit').addEventListener('change', calculateArea);
+      document.getElementById('btn-reset-area').addEventListener('click', () => {
+        const ids = currentShape === 'rect' ? ['rect-n', 'rect-s', 'rect-e', 'rect-w']
+          : currentShape === 'quad' ? ['quad-a', 'quad-b', 'quad-c', 'quad-d', 'quad-diag']
+          : ['tri-a', 'tri-b', 'tri-c'];
+        ids.forEach(id => document.getElementById(id).value = '');
+        calculateArea();
+        showToast('মাপ রিসেট করা হয়েছে');
+      });
+
+      function calculateConverter() {
+        const val = parseFloat(document.getElementById('conv-val').value);
+        const unitId = document.getElementById('conv-unit').value;
+        const source = areaUnits.find(u => u.id === unitId) || areaUnits[0];
+        const baseSqft = (isNaN(val) || val < 0) ? 0 : val * source.sqft;
+        document.getElementById('conv-results').innerHTML = areaUnits.map(u => {
+          const converted = baseSqft / u.sqft;
+          const decimals = converted >= 1000 ? 1 : (converted >= 1 ? 3 : 4);
+          return `<div class="conv-item ${u.id === unitId ? 'active' : ''}"><div class="lbl">${u.name}</div><div class="val">${toBn(converted, decimals)}</div></div>`;
+        }).join('');
+      }
+
+      document.getElementById('conv-val').addEventListener('input', calculateConverter);
+      document.getElementById('conv-unit').addEventListener('change', calculateConverter);
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('conv-val').value = btn.dataset.preset;
+          calculateConverter();
+        });
+      });
+
+      document.getElementById('btn-copy-conv').addEventListener('click', () => {
+        const val = parseFloat(document.getElementById('conv-val').value) || 0;
+        const unitId = document.getElementById('conv-unit').value;
+        const source = areaUnits.find(u => u.id === unitId) || areaUnits[0];
+        const baseSqft = val * source.sqft;
+        const lines = [`ভূমি হিসাব (${toBn(val, null)} ${source.name}):`];
+        areaUnits.forEach(u => lines.push(`• ${u.name}: ${toBn(baseSqft / u.sqft, 3)}`));
+        const text = lines.join('\n');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('ফলাফল কপি হয়েছে')).catch(() => fallbackCopy(text));
+        } else { fallbackCopy(text); }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); showToast('ফলাফল কপি হয়েছে'); } catch (e) { showToast('কপি করা যায়নি'); }
+        document.body.removeChild(ta);
+      }
+
+      function calculateKhatian() {
+        const totalShotok = numVal('kh-total');
+        const ana = numVal('kh-ana'), gonda = numVal('kh-gonda'), kora = numVal('kh-kora'), kranti = numVal('kh-kranti'), til = numVal('kh-til');
+        const totalTil = (ana * 4800) + (gonda * 240) + (kora * 60) + (kranti * 20) + til;
+        const fraction = totalTil / 76800;
+        const warnEl = document.getElementById('kh-warning');
+        if (fraction > 1) {
+          warnEl.textContent = 'সতর্কতা: মোট অংশ ১৬ আনা (১০০%)-এর বেশি হয়ে গেছে।';
+          warnEl.classList.remove('hidden');
+        } else { warnEl.classList.add('hidden'); }
+        const shareShotok = totalShotok * fraction;
+        const shareSqft = shareShotok * 435.6;
+        const shareKatha = shareSqft / 720;
+        const percent = fraction * 100;
+        document.getElementById('kh-res-shotok').textContent = toBn(shareShotok, 2);
+        document.getElementById('kh-res-percent').textContent = `${toBn(percent, 2)}%`;
+        document.getElementById('kh-res-decimal').textContent = toBn(fraction, 4);
+        document.getElementById('kh-res-katha').textContent = toBn(shareKatha, 2);
+        document.getElementById('kh-res-sqft').textContent = toBn(shareSqft, 0);
+        lastKhatianResult = {
+          shotok: shareShotok, katha: shareKatha, sqft: shareSqft, percent,
+          valid: totalShotok > 0 && totalTil > 0,
+          summary: `খতিয়ান: ${toBn(ana, 0)} আনা ${toBn(gonda, 0)} গন্ডা ${toBn(kora, 0)} কড়া (${toBn(percent, 1)}%)`
+        };
+      }
+
+      document.querySelectorAll('.kh-input').forEach(el => el.addEventListener('input', calculateKhatian));
+
+      function addHistoryItem(type, label, data) {
+        const now = new Date();
+        const timeStr = now.toLocaleDateString('bn-BD', { day: 'numeric', month: 'short' }) + ', ' +
+          now.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
+        historyItems.unshift({
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          type, label, shotok: data.shotok, katha: data.katha, sqft: data.sqft, summary: data.summary, time: timeStr
+        });
+        saveHistoryToStorage();
+        updateHistoryBadge();
+        showToast('হিসাব সংরক্ষণ করা হয়েছে');
+      }
+
+      document.getElementById('btn-save-area').addEventListener('click', () => {
+        if (!lastAreaResult.valid) { showToast('সঠিক মাপ দিয়ে তারপর সেভ করুন'); return; }
+        const input = document.getElementById('save-area-label');
+        addHistoryItem('ক্ষেত্রফল', input.value.trim() || 'জমির মাপ', lastAreaResult);
+        input.value = '';
+      });
+
+      document.getElementById('btn-save-kh').addEventListener('click', () => {
+        if (!lastKhatianResult.valid) { showToast('সঠিক খতিয়ান তথ্য দিয়ে সেভ করুন'); return; }
+        const input = document.getElementById('save-kh-label');
+        addHistoryItem('আনা-গন্ডা', input.value.trim() || 'খতিয়ান হিসাব', lastKhatianResult);
+        input.value = '';
+      });
+
+      function updateHistoryBadge() {
+        document.getElementById('nav-badge').classList.toggle('hidden', historyItems.length === 0);
+        document.getElementById('history-count').textContent = toBn(historyItems.length, 0);
+        document.getElementById('btn-clear-history').classList.toggle('hidden', historyItems.length === 0);
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+
+      function renderHistory() {
+        updateHistoryBadge();
+        const list = document.getElementById('history-list');
+        if (historyItems.length === 0) {
+          list.innerHTML = `<div class="card" style="text-align:center;padding:30px 16px;"><p style="font-size:14px;font-weight:700;color:var(--sl-700);">এখনো কোনো হিসাব সেভ করা হয়নি</p><p style="font-size:12px;color:var(--sl-500);margin-top:4px;">জমি মাপা বা আনা-গন্ডা ট্যাব থেকে হিসাব করে “সেভ” বাটনে চাপুন।</p></div>`;
+          return;
+        }
+        list.innerHTML = historyItems.map(item => `
+          <div class="hist-item">
+            <div style="min-width:0;flex:1;">
+              <div><span class="badge">${item.type}</span> <span style="font-size:11px;color:var(--sl-400);margin-left:6px;">${item.time}</span></div>
+              <div style="font-size:14px;font-weight:700;margin-top:4px;">${escapeHtml(item.label)}</div>
+              <div style="font-size:12px;color:var(--sl-500);margin-top:2px;">${escapeHtml(item.summary)}</div>
+              <div>
+                <span class="chip primary">${toBn(item.shotok, 2)} শতক</span>
+                <span class="chip">${toBn(item.katha, 2)} কাঠা</span>
+                <span class="chip">${toBn(item.sqft, 0)} বর্গফুট</span>
+              </div>
+            </div>
+            <button type="button" data-del-id="${item.id}" class="del-btn" aria-label="মুছুন">✕</button>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('history-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('.del-btn');
+        if (!btn) return;
+        historyItems = historyItems.filter(it => it.id !== btn.dataset.delId);
+        saveHistoryToStorage();
+        renderHistory();
+        showToast('হিসাবটি মুছে ফেলা হয়েছে');
+      });
+
+      const infoModal = document.getElementById('info-modal');
+      document.getElementById('btn-info-modal').addEventListener('click', () => infoModal.classList.remove('hidden'));
+      document.getElementById('btn-close-info').addEventListener('click', () => infoModal.classList.add('hidden'));
+      document.getElementById('btn-ok-info').addEventListener('click', () => infoModal.classList.add('hidden'));
+      infoModal.addEventListener('click', (e) => { if (e.target === infoModal) infoModal.classList.add('hidden'); });
+
+      const confirmModal = document.getElementById('confirm-modal');
+      document.getElementById('btn-clear-history').addEventListener('click', () => confirmModal.classList.remove('hidden'));
+      document.getElementById('btn-cancel-clear').addEventListener('click', () => confirmModal.classList.add('hidden'));
+      document.getElementById('btn-confirm-clear').addEventListener('click', () => {
+        historyItems = [];
+        saveHistoryToStorage();
+        confirmModal.classList.add('hidden');
+        renderHistory();
+        showToast('সব হিসাব মুছে ফেলা হয়েছে');
+      });
+
+      calculateArea();
+      calculateConverter();
+      calculateKhatian();
+      updateHistoryBadge();
+    })();
+  </script>
+</body>
+</html>
