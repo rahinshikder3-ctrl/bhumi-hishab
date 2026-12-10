@@ -16,10 +16,10 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
 
       - name: Set up Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
@@ -27,10 +27,15 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Generate Android project and sync
+      - name: Generate Android project and icons
         run: |
           if [ ! -d "android" ]; then
             npx cap add android
+          fi
+          if [ -f "icon.png" ]; then
+            mkdir -p assets
+            cp icon.png assets/icon-only.png
+            npx --yes @capacitor/assets generate --android
           fi
           npx cap sync android
 
