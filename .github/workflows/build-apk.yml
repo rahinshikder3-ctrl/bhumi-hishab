@@ -33,15 +33,9 @@ jobs:
             npx cap add android
           fi
           if [ -f "icon.png" ]; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil
             rm -rf android/app/src/main/res/mipmap-anydpi-v26
-            declare -A SIZES=( ["mdpi"]=48 ["hdpi"]=72 ["xhdpi"]=96 ["xxhdpi"]=144 ["xxxhdpi"]=192 )
-            for density in "${!SIZES[@]}"; do
-              size="${SIZES[$density]}"
-              dir="android/app/src/main/res/mipmap-${density}"
-              mkdir -p "$dir"
-              convert icon.png -resize "${size}x${size}" "$dir/ic_launcher.png"
-              convert icon.png -resize "${size}x${size}" "$dir/ic_launcher_round.png"
-            done
+            python3 -c 'from PIL import Image; import os; img=Image.open("icon.png").convert("RGBA"); [os.makedirs(f"android/app/src/main/res/mipmap-{d}", exist_ok=True) or [img.resize((s,s), Image.Resampling.LANCZOS).save(f"android/app/src/main/res/mipmap-{d}/{n}.png") for n in ("ic_launcher","ic_launcher_round")] for d,s in [("mdpi",48),("hdpi",72),("xhdpi",96),("xxhdpi",144),("xxxhdpi",192)]]'
           fi
           npx cap sync android
 
