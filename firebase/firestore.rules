@@ -1,0 +1,109 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Helper Functions ----------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isNotBlocked(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data.status != 'blocked';
+    }
+
+    // ---------- Admins Collection ----------
+    match /admins/{adminUid} {
+      allow read: if isOwner(adminUid) || isAdmin();
+      allow write: if false;
+    }
+
+    // ---------- Global App Config (Remote Control) ----------
+    match /app_config/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // ---------- Custom Admin Image Banner Ads (Slider) ----------
+    match /banner_ads/{adId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // ---------- Announcements & Inbox Notices ----------
+    match /announcements/{announcementId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    match /notices/{noticeId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // ---------- Live Support Chats (User <-> Admin) ----------
+    match /support_chats/{uid} {
+      allow read, write: if isOwner(uid) || isAdmin();
+
+      match /messages/{msgId} {
+        allow read, write: if isOwner(uid) || isAdmin();
+      }
+    }
+
+    // ---------- Users & Shop Subcollections ----------
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+
+      allow create: if isOwner(uid)
+        && request.resource.data.status == 'active'
+        && (request.resource.data.plan == 'free' || request.resource.data.plan == 'trial');
+
+      allow update: if isAdmin() || (
+        isOwner(uid)
+        && !request.resource.data.diff(resource.data).affectedKeys()
+            .hasAny(['status', 'plan', 'planExpiry', 'isAdmin'])
+      );
+
+      allow delete: if isAdmin();
+
+      match /customers/{customerId} {
+        allow read: if isOwner(uid) || isAdmin();
+        allow write: if isOwner(uid) && isNotBlocked(uid);
+      }
+
+      match /transactions/{txId} {
+        allow read: if isOwner(uid) || isAdmin();
+        allow write: if isOwner(uid) && isNotBlocked(uid);
+      }
+
+      match /products/{productId} {
+        allow read: if isOwner(uid) || isAdmin();
+        allow write: if isOwner(uid) && isNotBlocked(uid);
+      }
+
+      match /notes/{noteId} {
+        allow read: if isOwner(uid) || isAdmin();
+        allow write: if isOwner(uid) && isNotBlocked(uid);
+      }
+    }
+
+    // ---------- Subscription / Payment Requests (bKash / Nagad) ----------
+    match /subscription_requests/{reqId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+
+      allow create: if isSignedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending';
+
+      allow update, delete: if isAdmin();
+    }
+  }
+}
